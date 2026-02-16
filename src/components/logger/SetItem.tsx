@@ -1,6 +1,6 @@
 import { View, Text, TextInput } from '@/components/general/Themed';
 import { ExerciseSet } from '@/types/models';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 // TODO: In newer version of GH, import the Reanimated version
 // import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
@@ -10,23 +10,50 @@ import CustomButton from '../general/CustomButton';
 type SetItem = {
   index: number;
   set: ExerciseSet;
+  onUpdateSet: (setId: string, values: { weight?: number; reps?: number }) => void;
+  onDeleteSet: (setId: string) => void;
 };
 
-export default function SetItem({ index, set }: SetItem) {
+const parseOptionalNumber = (value: string) => {
+  if (!value.trim()) {
+    return undefined;
+  }
+
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+};
+
+export default function SetItem({
+  index,
+  set,
+  onUpdateSet,
+  onDeleteSet,
+}: SetItem) {
   const [weight, setWeight] = useState(set.weight?.toString() || '');
   const [reps, setReps] = useState(set.reps?.toString() || '');
 
+  useEffect(() => {
+    setWeight(set.weight?.toString() || '');
+    setReps(set.reps?.toString() || '');
+  }, [set.weight, set.reps]);
+
   const handleWeightChange = () => {
-    console.warn('Weight changed to: ', weight);
+    onUpdateSet(set.id, {
+      weight: parseOptionalNumber(weight),
+      reps: parseOptionalNumber(reps),
+    });
   };
 
   const handleRepsChange = () => {
-    console.warn('Reps changed to: ', reps);
+    onUpdateSet(set.id, {
+      weight: parseOptionalNumber(weight),
+      reps: parseOptionalNumber(reps),
+    });
   };
 
   const renderRightActions = () => (
     <CustomButton
-      onPress={() => console.warn('Deleting set: ', set.id)}
+      onPress={() => onDeleteSet(set.id)}
       title="Delete"
       type="link"
       style={{ width: 'auto', padding: 5 }}

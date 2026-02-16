@@ -1,27 +1,25 @@
 import { View, Text } from '@/components/general/Themed';
 import { useEffect, useState } from 'react';
-import dummyWorkouts from '@/data/dummyWorkouts';
 import { calculateDurationHourMinutes } from '@/utils/time';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 
-export default function WorkoutHeader() {
-  const [timer, setTimer] = useState('0:00');
+type WorkoutHeaderProps = {
+  createdAt: Date;
+};
 
-  const workout = dummyWorkouts[0];
+export default function WorkoutHeader({ createdAt }: WorkoutHeaderProps) {
+  const [timer, setTimer] = useState('0:00');
 
   useEffect(() => {
     const interval = setInterval(() => {
-      const duration = calculateDurationHourMinutes(
-        new Date(workout.createdAt),
-        new Date()
-      );
+      const duration = calculateDurationHourMinutes(createdAt, new Date());
       setTimer(duration);
     }, 1000);
 
     return () => {
       clearInterval(interval);
     };
-  }, [workout]);
+  }, [createdAt]);
 
   return (
     <View style={{ gap: 10, backgroundColor: 'transparent', marginBottom: 20 }}>

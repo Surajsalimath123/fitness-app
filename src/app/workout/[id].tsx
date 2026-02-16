@@ -1,14 +1,16 @@
 import { useLocalSearchParams } from 'expo-router';
-import { View, Text } from '@/components/general/Themed';
-import dummyWorkouts from '@/data/dummyWorkouts';
+import { Text } from '@/components/general/Themed';
 import WorkoutExerciseItem from '@/components/workouts/WorkoutExerciseItem';
 import { FlatList, StyleSheet } from 'react-native';
 import dayjs from 'dayjs';
+import { useWorkouts } from '@/store/currentWorkoutStore';
 
 export default function WorkoutScreen() {
   const { id } = useLocalSearchParams();
 
-  const workout = dummyWorkouts.find((w) => w.id === id);
+  const workout = useWorkouts((state) =>
+    state.workouts.find((w) => w.id === id)
+  );
 
   if (!workout) {
     return <Text>Workout not found</Text>;
